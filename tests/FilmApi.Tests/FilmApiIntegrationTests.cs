@@ -39,7 +39,7 @@ public sealed class FilmApiIntegrationTests : IClassFixture<MongoFixture>, IAsyn
     public Task DisposeAsync() => Task.CompletedTask;
 
     [Fact]
-    public async Task POST_films_Returns_201_And_Film()
+    public async Task POST_films_Returns_201()
     {
         // Arrange
         var director = new Director { Id = "d1", LastName = "Dupont", FirstName = "Jean", Nationality = "FR" };
@@ -60,15 +60,88 @@ public sealed class FilmApiIntegrationTests : IClassFixture<MongoFixture>, IAsyn
 
         // Assert
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task POST_films_Returns_FilmId()
+    {
+        // Arrange
+        var director = new Director { Id = "d1", LastName = "Dupont", FirstName = "Jean", Nationality = "FR" };
+        var request = new CreateFilmRequest(
+            Title: "Mon Film",
+            Summary: "Résumé.",
+            Year: 2024,
+            DurationMinutes: 90,
+            ReleaseDate: null,
+            Director: director,
+            Genres: new List<Genre> { new() { Id = "g1", Name = "Drame" } },
+            Actors: new List<Actor>(),
+            ProductionCountry: new Country { Code = "FR", Name = "France" }
+        );
+
+        // Act
+        var response = await _client.PostAsJsonAsync("/films", request, JsonOptions);
         var film = await response.Content.ReadFromJsonAsync<Film>(JsonOptions);
+        
+        // Assert
         Assert.NotNull(film);
         Assert.False(string.IsNullOrEmpty(film.Id));
-        Assert.Equal("Mon Film", film.Title);
+    }
+    
+    [Fact]
+    public async Task POST_films_Returns_FilmYear()
+    {
+        // Arrange
+        var director = new Director { Id = "d1", LastName = "Dupont", FirstName = "Jean", Nationality = "FR" };
+        var request = new CreateFilmRequest(
+            Title: "Mon Film",
+            Summary: "Résumé.",
+            Year: 2024,
+            DurationMinutes: 90,
+            ReleaseDate: null,
+            Director: director,
+            Genres: new List<Genre> { new() { Id = "g1", Name = "Drame" } },
+            Actors: new List<Actor>(),
+            ProductionCountry: new Country { Code = "FR", Name = "France" }
+        );
+
+        // Act
+        var response = await _client.PostAsJsonAsync("/films", request, JsonOptions);
+        var film = await response.Content.ReadFromJsonAsync<Film>(JsonOptions);
+        
+        // Assert
+        Assert.NotNull(film);
         Assert.Equal(2024, film.Year);
     }
 
     [Fact]
-    public async Task GET_films_id_Returns_200_After_Post()
+    public async Task POST_films_Returns_FilmTitle()
+    {
+        // Arrange
+        var director = new Director { Id = "d1", LastName = "Dupont", FirstName = "Jean", Nationality = "FR" };
+        var request = new CreateFilmRequest(
+            Title: "Mon Film",
+            Summary: "Résumé.",
+            Year: 2024,
+            DurationMinutes: 90,
+            ReleaseDate: null,
+            Director: director,
+            Genres: new List<Genre> { new() { Id = "g1", Name = "Drame" } },
+            Actors: new List<Actor>(),
+            ProductionCountry: new Country { Code = "FR", Name = "France" }
+        );
+
+        // Act
+        var response = await _client.PostAsJsonAsync("/films", request, JsonOptions);
+        var film = await response.Content.ReadFromJsonAsync<Film>(JsonOptions);
+
+        // Assert
+        Assert.NotNull(film);
+        Assert.Equal("Mon Film", film.Title);
+    }
+
+    [Fact]
+    public async Task GET_films_id_Returns_200()
     {
         // Arrange
         var director = new Director { Id = "d2", LastName = "Martin", FirstName = "Marie", Nationality = "FR" };
@@ -93,10 +166,95 @@ public sealed class FilmApiIntegrationTests : IClassFixture<MongoFixture>, IAsyn
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task GET_films_id_Returns_DirectorLastName()
+    {
+        // Arrange
+        var director = new Director { Id = "d2", LastName = "Martin", FirstName = "Marie", Nationality = "FR" };
+        var request = new CreateFilmRequest(
+            "Film pour GET",
+            "Résumé GET",
+            2023,
+            100,
+            null,
+            director,
+            new List<Genre> { new() { Id = "g2", Name = "Comédie" } },
+            new List<Actor>(),
+            null
+        );
+        var postResponse = await _client.PostAsJsonAsync("/films", request, JsonOptions);
+        postResponse.EnsureSuccessStatusCode();
+        var created = await postResponse.Content.ReadFromJsonAsync<Film>(JsonOptions);
+        Assert.NotNull(created);
+
+        // Act
+        var response = await _client.GetAsync($"/films/{created.Id}");
         var film = await response.Content.ReadFromJsonAsync<Film>(JsonOptions);
+        
+        // Assert
+        Assert.NotNull(film);
+        Assert.Equal("Martin", film.Director.LastName);   
+    }
+
+    [Fact]
+    public async Task GET_films_id_Returns_FilmId()
+    {
+        // Arrange
+        var director = new Director { Id = "d2", LastName = "Martin", FirstName = "Marie", Nationality = "FR" };
+        var request = new CreateFilmRequest(
+            "Film pour GET",
+            "Résumé GET",
+            2023,
+            100,
+            null,
+            director,
+            new List<Genre> { new() { Id = "g2", Name = "Comédie" } },
+            new List<Actor>(),
+            null
+        );
+        var postResponse = await _client.PostAsJsonAsync("/films", request, JsonOptions);
+        postResponse.EnsureSuccessStatusCode();
+        var created = await postResponse.Content.ReadFromJsonAsync<Film>(JsonOptions);
+        Assert.NotNull(created);
+
+        // Act
+        var response = await _client.GetAsync($"/films/{created.Id}");
+        var film = await response.Content.ReadFromJsonAsync<Film>(JsonOptions);
+        
+        // Assert
         Assert.NotNull(film);
         Assert.Equal(created.Id, film.Id);
+    }
+    
+    [Fact]
+    public async Task GET_films_id_Returns_FilmTitle()
+    {
+        // Arrange
+        var director = new Director { Id = "d2", LastName = "Martin", FirstName = "Marie", Nationality = "FR" };
+        var request = new CreateFilmRequest(
+            "Film pour GET",
+            "Résumé GET",
+            2023,
+            100,
+            null,
+            director,
+            new List<Genre> { new() { Id = "g2", Name = "Comédie" } },
+            new List<Actor>(),
+            null
+        );
+        var postResponse = await _client.PostAsJsonAsync("/films", request, JsonOptions);
+        postResponse.EnsureSuccessStatusCode();
+        var created = await postResponse.Content.ReadFromJsonAsync<Film>(JsonOptions);
+        Assert.NotNull(created);
+
+        // Act
+        var response = await _client.GetAsync($"/films/{created.Id}");
+        var film = await response.Content.ReadFromJsonAsync<Film>(JsonOptions);
+        
+        // Assert
+        Assert.NotNull(film);
         Assert.Equal("Film pour GET", film.Title);
-        Assert.Equal("Martin", film.Director.LastName);
     }
 }
