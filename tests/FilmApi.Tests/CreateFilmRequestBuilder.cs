@@ -26,11 +26,11 @@ public class CreateFilmRequestBuilder
             Director: _director.Build(),
             Genres: _genres.Select(x => x.Build()).ToList(),
             Actors: _actors.Select(x => x.Build()).ToList(),
-            ProductionCountry: _productionCountry.Build()
+            ProductionCountry: _productionCountry?.Build()
         );
     }
     
-    public CreateFilmRequestBuilder WithProductionCountry(CountryBuilder country)
+    public CreateFilmRequestBuilder WithProductionCountry(CountryBuilder? country)
     {
         _productionCountry = country;
         return this;

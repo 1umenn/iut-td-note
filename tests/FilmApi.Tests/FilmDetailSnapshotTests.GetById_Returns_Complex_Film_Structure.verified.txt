@@ -1,0 +1,43 @@
+﻿﻿{
+  Id: film-abc-123,
+  Title: Dune,
+  Summary: Sur la planète Arrakis...,
+  Year: 2021,
+  DurationMinutes: 155,
+  ReleaseDate: DateTime_1,
+  Director: {
+    Id: d1,
+    LastName: Villeneuve,
+    FirstName: Denis,
+    Nationality: CA,
+    BirthDate: DateTime_2
+  },
+  Genres: [
+    {
+      Id: g1,
+      Name: Science-Fiction
+    },
+    {
+      Id: g2,
+      Name: Aventure
+    }
+  ],
+  Actors: [
+    {
+      Id: a1,
+      LastName: Timothée,
+      FirstName: Chalamet,
+      Role: Paul Atréides
+    },
+    {
+      Id: a2,
+      LastName: Zendaya,
+      FirstName: ,
+      Role: Chani
+    }
+  ],
+  ProductionCountry: {
+    Code: US,
+    Name: États-Unis
+  }
+}

@@ -32,6 +32,30 @@ public class FilmBuilder
         };
     }
 
+    public FilmBuilder WithDurationMinutes(int durationMinutes)
+    {
+        _durationMinutes = durationMinutes;
+        return this;
+    }
+
+    public FilmBuilder WithReleaseDate(DateTime releaseDate)
+    {
+        _releaseDate = releaseDate;
+        return this;
+    }
+
+    public FilmBuilder WithSummary(string summary)
+    {
+        _summary = summary;
+        return this;
+    }
+
+    public FilmBuilder WithProductionCountry(CountryBuilder productionCountry)
+    {
+        _productionCountry = productionCountry;
+        return this;
+    }
+
     public FilmBuilder WithId(string id)
     {
         _id = id;

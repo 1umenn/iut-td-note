@@ -115,6 +115,7 @@ public sealed class FilmApiIntegrationTests : IClassFixture<MongoFixture>, IAsyn
         // Assert
         Assert.NotNull(film);
         Assert.Equal(2024, film.Year);
+        Assert.Equal("Mon Film", film.Title);
     }
 
     [Fact]
@@ -141,7 +142,7 @@ public sealed class FilmApiIntegrationTests : IClassFixture<MongoFixture>, IAsyn
 
         // Assert
         Assert.NotNull(film);
-        Assert.Equal("Mon Film", film.Title);
+        
     }
 
     [Fact]
@@ -262,4 +263,60 @@ public sealed class FilmApiIntegrationTests : IClassFixture<MongoFixture>, IAsyn
         Assert.NotNull(film);
         Assert.Equal("Film pour GET", film.Title);
     }
+    
+    [Fact]
+    public async Task GET_films_FilterByReleaseYear_ReturnsOnlyMatchingFilms()
+    {
+        // Arrange
+        var director = new Director { Id = "d3", LastName = "Nolan", FirstName = "Christopher", Nationality = "GB" };
+
+        async Task PostFilm(string title, int year) =>
+            await _client.PostAsJsonAsync("/films", new CreateFilmRequest(
+                title, "Résumé", year, 120, new DateTime(year, 1, 1),
+                director, new List<Genre>(), new List<Actor>(), null
+            ), JsonOptions);
+
+        await PostFilm("Oppenheimer",  2023);
+        await PostFilm("Tenet",        2020);
+        await PostFilm("Dunkerque",    2023);
+
+        // Act
+        var response = await _client.GetAsync("/films?releaseYear=2023");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var body = await response.Content.ReadFromJsonAsync<PagedResult<Film>>(JsonOptions);
+        Assert.NotNull(body);
+        Assert.Equal(2, body.TotalCount);
+        Assert.Equal(2, body.Items.Count);
+        Assert.All(body.Items, f => Assert.Equal(2023, f.Year));
+    }
+
+    [Fact]
+    public async Task DELETE_films_id_FilmNoLongerReturnedByGet()
+    {
+        // Arrange
+        var director = new Director { Id = "d4", LastName = "Scott", FirstName = "Ridley", Nationality = "GB" };
+
+        var postResponse = await _client.PostAsJsonAsync("/films", new CreateFilmRequest(
+            "Gladiator", "Résumé", 2000, 155, new DateTime(2000, 5, 1),
+            director, new List<Genre>(), new List<Actor>(), null
+        ), JsonOptions);
+        postResponse.EnsureSuccessStatusCode();
+        var created = await postResponse.Content.ReadFromJsonAsync<Film>(JsonOptions);
+        Assert.NotNull(created);
+
+        // Act
+        var deleteResponse = await _client.DeleteAsync($"/films/{created.Id}");
+
+        // Assert
+        Assert.Equal(HttpStatusCode.NoContent, deleteResponse.StatusCode);
+
+        var getResponse = await _client.GetAsync("/films");
+        Assert.Equal(HttpStatusCode.OK, getResponse.StatusCode);
+        var body = await getResponse.Content.ReadFromJsonAsync<PagedResult<Film>>(JsonOptions);
+        Assert.NotNull(body);
+        Assert.DoesNotContain(body.Items, f => f.Id == created.Id);
+    }
 }
+
